@@ -1,2 +1,179 @@
-@import 'tailwindcss';
-@plugin '@tailwindcss/forms';
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+JP:wght@100..900&display=swap');
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+body {
+  /* background-color: var(--color-base-container-accent); */
+  font-family: 'Inter', 'Noto sans jp';
+  -webkit-font-smoothing: antialiased;
+}
+
+@theme {
+
+  /* container */
+  --color-base-container-default: #FFF;
+  --color-base-container-primary: #18181B;
+  --color-base-container-muted: #E4E4E7;
+  --color-base-container-accent: #F4F4F5;
+  --color-base-container-subarea-accent: #F4F4F5;
+
+  /* foreground */
+  --color-base-foreground-default: #18181B;
+  --color-base-foreground-accent: #18181B;
+  --color-base-foreground-muted: #71717A;
+  --color-base-foreground-subtle: #A1A1AA;
+  --color-base-foreground-on-fill-inverse: #FAFAFA;
+  --color-base-foreground-on-fill-bright: #FAFAFA;
+  --color-base-foreground-subarea-default: #3F3F46;
+  --color-base-foreground-subarea-accent: #18181B;
+
+  /* stroke */
+  --color-base-stroke-default: #E4E4E7;
+
+  /* surface */
+  --color-base-surface-default: #FFF;
+  --color-base-surface-subarea-default: #FAFAFA;
+
+  /* function */
+  --color-destructive: #DC2626;
+  --color-destructive-on-fill: #FEF2F2;
+  --color-warning: #FBBF24;
+  --color-warning-on-fill: #18181B;
+  --color-success: #16A34A;
+  --color-success-on-fill: #F0FDF4;
+  --color-primary: #2563EB;
+  --color-primary-on-fill: #EFF6FF;
+
+  /* alpha */
+  --color-alpha-bright: #FFFFFF;
+  --color-alpha-gloom: #09090B;
+
+  /* font */
+  --font-jp: "Noto Sans JP";
+  --font-inter: "Inter";
+}
+
+@layer theme {
+  html.dark {
+
+    /* container */
+    --color-base-container-default: #09090B;
+    --color-base-container-primary: #FAFAFA;
+    --color-base-container-muted: #27272A;
+    --color-base-container-accent: #27272A;
+    --color-base-container-subarea-accent: #27272A;
+
+    /* foreground */
+    --color-base-foreground-default: #FAFAFA;
+    --color-base-foreground-accent: #FAFAFA;
+    --color-base-foreground-muted: #A1A1AA;
+    --color-base-foreground-subtle: #71717A;
+    --color-base-foreground-on-fill-inverse: #18181B;
+    --color-base-foreground-on-fill-bright: #FAFAFA;
+    --color-base-foreground-subarea-default: #F4F4F5;
+    --color-base-foreground-subarea-accent: #FAFAFA;
+
+    /* stroke */
+    --color-base-stroke-default: #3F3F46;
+
+    /* surface */
+    --color-base-surface-default: #09090B;
+    --color-base-surface-subarea-default: #18181B;
+
+    /* function */
+    --color-destructive: #B91C1C;
+    --color-destructive-on-fill: #FEF2F2;
+    --color-warning: #F59E0B;
+    --color-warning-on-fill: #18181B;
+    --color-success: #15803D;
+    --color-success-on-fill: #F0FDF4;
+    --color-primary: #1D4ED8;
+    --color-primary-on-fill: #EFF6FF;
+
+    /* alpha */
+    --color-alpha-bright: #FFFFFF;
+    --color-alpha-gloom: #09090B;
+  }
+}
+
+.markdown {
+  @apply flex flex-col gap-4;
+  
+  h1 {
+    @apply text-3xl font-semibold mb-8;
+  }
+  > hr + h1 {
+    @apply mt-10;
+  }
+  h3 {
+    @apply text-base font-semibold mt-4;
+  }
+  > pre {
+    @apply rounded overflow-auto text-sm;
+    
+    > code.hljs {
+      @apply px-4 py-5;
+    }
+  }
+  li {
+    @apply leading-normal text-sm;
+  }
+  blockquote {
+    @apply border-l-4 border-gray-300 pl-4 italic text-gray-600 my-4;
+  }
+  strong {
+    @apply font-semibold;
+  }
+  em {
+    @apply italic;
+  }
+  hr {
+    @apply border-t-1 border-base-stroke-default mt-8;
+  }
+  preview, componentcode, codeblock {
+    @apply block;
+  }
+}
+
+.markdown :not(pre):not(td):not(th):not(strong) > code {
+  @apply px-1.5 py-0.5 bg-base-container-accent border border-base-stroke-default rounded-md leading-normal text-base-foreground-default text-xs font-normal;
+}
+
+.markdown:not(.preview) > ul,
+.markdown:not(.preview) > ol {
+  @apply list-disc pl-5 flex flex-col gap-1;
+}
+
+.markdown :not(.preview *) > table {
+  @apply table w-full divide-y divide-base-stroke-default text-sm;
+  tbody {
+    @apply divide-y divide-base-stroke-default font-mono;
+  }
+  th {
+    @apply p-4 text-left break-keep text-sm leading-tight font-medium text-base-foreground-muted;
+  }
+  td {
+    @apply p-4 break-keep text-sm leading-normal font-normal text-base-foreground-default;
+  }
+  td:nth-of-type(4) {
+    @apply font-jp;
+  }
+}
+
+.markdown:not(.preview) > h2 {
+  @apply text-lg font-semibold mt-8;
+}
+
+.markdown:not(.preview) > p {
+  @apply text-sm;
+}
+
+@layer base {
+  *:focus-visible {
+    @apply rounded-md outline-primary outline-[0.125rem] outline-offset-[0.125rem];
+  }
+}
