@@ -1,2 +1,7 @@
-<h1>Welcome to SvelteKit</h1>
+<script module lang="ts">
+	import Button from '$lib/components/atoms/Button.svelte';
+</script>
+
+<h1>こんにちは</h1>
 <p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<Button variant="danger">ボタン</Button>
