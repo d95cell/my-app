@@ -1,26 +1,38 @@
 <script lang="ts">
 	import Button from '$lib/components/atoms/Button.svelte';
-	import Checkbox from '$lib/components/atoms/Checkbox.svelte';
 	import Input from '$lib/components/atoms/Input.svelte';
 	import Label from '$lib/components/atoms/Label.svelte';
 	import SegmentedControl from '$lib/components/atoms/SegmentedControl.svelte';
 	import Separator from '$lib/components/atoms/Separator.svelte';
-	import Tabs from '$lib/components/atoms/Tabs.svelte';
+	import Dialog from '$lib/components/modals/Dialog.svelte';
+
+	let isOpen = $state(false);
+
+	function openDialog(e: MouseEvent) {
+		e.preventDefault();
+		e.stopPropagation();
+		isOpen = !isOpen;
+	}
 
 	type Task = { text: string; isDone: boolean };
+
 	let task = $state('');
 	let taskItems = $state<Task[]>([]);
 	$inspect('🚀', 'taskItems', taskItems);
-	let isDone = $state(false);
-	// 編集
-	let editingIndex = $state<number | null>(null);
-	let editingText = $state('');
 
 	let segmentedControls = [
-		{ id: 1, label: '未完了のタスク' },
-		{ id: 2, label: '完了したタスク' }
+		{ id: 1, label: 'TODO' },
+		{ id: 2, label: 'DONE' }
 	];
 
+	function handleClick(result: boolean) {
+		if (result) {
+			isOpen = !isOpen;
+			allRemoveTask();
+		} else {
+			isOpen = !isOpen;
+		}
+	}
 	let selectedList = $state(1);
 
 	// 保存
@@ -56,93 +68,97 @@
 		saveTasksToStorage();
 	}
 
-	// 編集
-	function startEdit(index: number) {
-		editingIndex = index;
-		editingText = taskItems[index].text;
-	}
-
-	// 編集の保存
-	function saveEdit() {
-		if (editingIndex !== null) {
-			taskItems[editingIndex].text = editingText;
-			editingIndex = null;
-			editingText = '';
-			saveTasksToStorage();
-		}
-	}
-
-	// 編集キャンセル関数
-	function cancelEdit() {
-		editingIndex = null;
-		editingText = '';
+	// 全部のデータの削除
+	function allRemoveTask() {
+		taskItems.splice(0, taskItems.length);
+		isOpen = false;
+		saveTasksToStorage();
 	}
 </script>
 
-<main>
-	<h1 class="my-2 text-center text-lg">TodoList</h1>
-	<Label class="w-full px-2">
-		<div class="not-first: mb-2">TOを入力してください</div>
-		<div class="flex size-full gap-2">
+<main class="mx-auto flex h-screen max-w-120 flex-col px-2 py-4">
+	<h1 class="mb-2 text-center text-3xl font-bold">TODO LIST</h1>
+
+	<Label class="w-full">
+		<div class="mb-2 text-base font-bold">LETS TODO</div>
+		<div class="flex gap-2">
 			<Input
-				class="flex-1"
 				type="text"
 				placeholder="筋トレ"
 				bind:value={task}
 				onkeydown={(e) => (e.key === 'Enter' && !e.isComposing ? addTask() : null)}
-			></Input>
-			<Button type="button" onclick={addTask}>追加</Button>
+			/>
+			<Button class="shrink-0" type="button" onclick={addTask}>ADD</Button>
 		</div>
 	</Label>
-	<div class="my-4 px-2">
-		<Separator />
-	</div>
+
+	<Separator class="my-4" />
+
 	<SegmentedControl
-		class="mb-2 flex justify-center"
+		class="mb-4 flex justify-center"
 		{segmentedControls}
 		bind:value={selectedList}
 	/>
 
-	<!-- 表示切り替え -->
-	{#if selectedList === 1}
-		<div class="p-4">
-			<div class="mb-2 text-2xl font-bold">やること</div>
-			<div class="h-70 overflow-y-auto">
+	<div class="flex flex-1 flex-col overflow-hidden">
+		{#if selectedList === 1}
+			<div class="mb-2 text-center text-2xl font-bold">TODO LIST</div>
+			<div class="flex-1 overflow-y-auto p-2 text-center">
 				{#each taskItems as taskItem, index}
 					{#if !taskItem.isDone}
 						<div class="mb-2 flex flex-col">
-							<Label>
-								<div class="flex items-center gap-2">
-									<Checkbox bind:checked={taskItem.isDone} />
-									<div class="text-lg">{taskItem.text}</div>
+							<div class="flex w-full items-center justify-between gap-2">
+								<div class="text-lg">{taskItem.text}</div>
+								<div>
+									<Button variant="danger" size="small" onclick={() => removeTask(index)}
+										>DELETE</Button
+									>
+									<Button
+										variant="success"
+										size="small"
+										onclick={() => {
+											taskItem.isDone = true;
+											saveTasksToStorage();
+										}}>DONE</Button
+									>
 								</div>
-							</Label>
+							</div>
 						</div>
 					{/if}
 				{/each}
 			</div>
-		</div>
-	{:else if selectedList === 2}
-		<div class="p-4">
-			<div class="mb-2 text-2xl font-bold">終わったこと</div>
-			<div class="h-70 overflow-y-auto">
+		{:else if selectedList === 2}
+			<div class="mb-2 text-center text-2xl font-bold">DONE LIST</div>
+			<div class="flex-1 overflow-y-auto p-2 text-center">
 				{#each taskItems as taskItem, index}
 					{#if taskItem.isDone}
 						<div class="mb-2 flex flex-col">
-							<Label>
-								<div class="flex items-center gap-2">
-									<Checkbox bind:checked={taskItem.isDone} />
-									<div class="text-lg">{taskItem.text}</div>
-								</div>
-							</Label>
+							<div class="flex w-full items-center justify-between gap-2">
+								<div class="text-lg">{taskItem.text}</div>
+								<Button variant="danger" size="small" onclick={() => removeTask(index)}
+									>DELETE</Button
+								>
+							</div>
 						</div>
 					{/if}
 				{/each}
 			</div>
-		</div>
-	{/if}
-	<div class="flex justify-center gap-4 p-4 text-center">
-		<Button variant="danger">全部削除する</Button>
-		<Button onclick={saveEdit}>編集を保存する</Button>
+		{/if}
 	</div>
+
+	<Separator class="my-4" />
+
+	<Button onclick={openDialog} variant="danger">ALL DELETE</Button>
+
+	<Dialog
+		class="m-auto w-[80vw] max-w-lg"
+		bind:open={isOpen}
+		onClick={(result) => handleClick(result)}
+		positiveText="はい"
+		negativeText="いいえ"
+	>
+		<div class="flex flex-col gap-2">
+			<p class="text-sm max-md:text-center">本当に全て削除していいですか？</p>
+		</div>
+	</Dialog>
 </main>
