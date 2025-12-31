@@ -5,6 +5,23 @@
 	import SegmentedControl from '$lib/components/atoms/SegmentedControl.svelte';
 	import Separator from '$lib/components/atoms/Separator.svelte';
 	import Dialog from '$lib/components/modals/Dialog.svelte';
+	import Toast from '$lib/components/items/Toast.svelte';
+
+	type Task = { text: string; isDone: boolean };
+
+	type ToastPayload = {
+		label: string;
+		description: string;
+	};
+
+	let toasts: { show: boolean; label: string; description: string; key: Symbol }[] = $state([]);
+
+	$effect(() => {
+		const temp = toasts.filter((t) => t.show);
+		if (temp.length !== toasts.length) {
+			toasts = temp;
+		}
+	});
 
 	let isOpen = $state(false);
 
@@ -13,8 +30,6 @@
 		e.stopPropagation();
 		isOpen = !isOpen;
 	}
-
-	type Task = { text: string; isDone: boolean };
 
 	let task = $state('');
 	let taskItems = $state<Task[]>([]);
@@ -34,6 +49,15 @@
 		}
 	}
 	let selectedList = $state(1);
+
+	function addToast({ label, description }: ToastPayload) {
+		toasts.push({
+			show: true,
+			label,
+			description,
+			key: Symbol()
+		});
+	}
 
 	// 保存
 	function saveTasksToStorage() {
@@ -136,6 +160,10 @@
 										onclick={() => {
 											taskItem.isDone = true;
 											saveTasksToStorage();
+											addToast({
+												label: 'お疲れ様です',
+												description: `${taskItem.text}が完了しました`
+											});
 										}}>DONE</Button
 									>
 								</div>
@@ -178,4 +206,27 @@
 			<p class="text-sm max-md:text-center">本当に全て削除していいですか？</p>
 		</div>
 	</Dialog>
+	{#each toasts as toast, i (toast.key)}
+		<div
+			class="fixed top-8 right-4 z-50 origin-top transition-all {toasts.length - i > 3
+				? 'hidden'
+				: ''}"
+			style="transform: scale({Math.max(0.3, 1 - (toasts.length - i) / 10)}) translateY({-(
+				(toasts.length - i) *
+				10
+			)}px);"
+		>
+			<Toast
+				bind:open={toast.show}
+				duration={3000}
+				transitionParams={{ duration: 350, x: 20 }}
+				hideCloseButton
+			>
+				<div class="text-left">
+					<div class="mb-2 text-lg font-semibold text-base-foreground-default">{toast.label}</div>
+					<div class="text-base-foreground-muted">{toast.description}</div>
+				</div>
+			</Toast>
+		</div>
+	{/each}
 </main>
