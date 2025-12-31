@@ -6,6 +6,7 @@
 	import Separator from '$lib/components/atoms/Separator.svelte';
 	import Dialog from '$lib/components/modals/Dialog.svelte';
 	import Toast from '$lib/components/items/Toast.svelte';
+	import Tabs from '$lib/components/atoms/Tabs.svelte';
 
 	type Task = { text: string; isDone: boolean };
 
@@ -35,10 +36,12 @@
 	let taskItems = $state<Task[]>([]);
 	$inspect('🚀', 'taskItems', taskItems);
 
-	let segmentedControls = [
+	let tabs = [
 		{ id: 1, label: 'TODO' },
 		{ id: 2, label: 'DONE' }
 	];
+
+	let selectedList: string | number = $state(1);
 
 	function handleClick(result: boolean) {
 		if (result) {
@@ -48,7 +51,6 @@
 			isOpen = !isOpen;
 		}
 	}
-	let selectedList = $state(1);
 
 	function addToast({ label, description }: ToastPayload) {
 		toasts.push({
@@ -137,9 +139,12 @@
 
 	<Separator class="my-4" />
 
-	<SegmentedControl class=" flex justify-center" {segmentedControls} bind:value={selectedList} />
-
-	<Separator class="my-4" />
+	<Tabs
+		class="mb-4 justify-center"
+		{tabs}
+		currentTabId={selectedList}
+		onChange={(tab) => (selectedList = tab.id)}
+	/>
 
 	<div class="flex flex-1 flex-col overflow-hidden">
 		{#if selectedList === 1}
