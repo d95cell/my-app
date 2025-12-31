@@ -119,8 +119,10 @@
 <main class="mx-auto flex h-screen max-w-120 flex-col px-2 py-4">
 	<h1 class="mb-2 text-center text-3xl font-bold">TODO LIST</h1>
 
+	<Separator class="my-4" />
+
 	<Label class="w-full">
-		<div class="mb-2 text-base font-bold">LETS TODO</div>
+		<div class="mb-2 text-base font-bold">TODOを入力してください</div>
 		<div class="flex gap-2">
 			<Input
 				type="text"
@@ -135,11 +137,9 @@
 
 	<Separator class="my-4" />
 
-	<SegmentedControl
-		class="mb-4 flex justify-center"
-		{segmentedControls}
-		bind:value={selectedList}
-	/>
+	<SegmentedControl class=" flex justify-center" {segmentedControls} bind:value={selectedList} />
+
+	<Separator class="my-4" />
 
 	<div class="flex flex-1 flex-col overflow-hidden">
 		{#if selectedList === 1}
