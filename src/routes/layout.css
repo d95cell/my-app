@@ -4,6 +4,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
