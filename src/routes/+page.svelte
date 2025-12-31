@@ -74,6 +74,22 @@
 		isOpen = false;
 		saveTasksToStorage();
 	}
+
+	function resetZoom() {
+		const meta = document.querySelector('meta[name=viewport]');
+		if (!meta) return;
+
+		// 現在の content を取得
+		const original = meta.getAttribute('content') ?? '';
+
+		// scale をリセットして即時ズームを戻す
+		meta.setAttribute('content', original + ', maximum-scale=1');
+
+		// 少し待って元に戻す（ユーザーの拡大を再び許可）
+		setTimeout(() => {
+			meta.setAttribute('content', original);
+		}, 300);
+	}
 </script>
 
 <main class="mx-auto flex h-screen max-w-120 flex-col px-2 py-4">
@@ -87,6 +103,7 @@
 				placeholder="筋トレ"
 				bind:value={task}
 				onkeydown={(e) => (e.key === 'Enter' && !e.isComposing ? addTask() : null)}
+				onblur={resetZoom}
 			/>
 			<Button class="shrink-0" type="button" onclick={addTask}>ADD</Button>
 		</div>
