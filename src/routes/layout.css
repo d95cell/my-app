@@ -7,9 +7,11 @@ html {
 }
 
 body {
-  /* background-color: var(--color-base-container-accent); */
   font-family: 'Inter', 'Noto sans jp';
   -webkit-font-smoothing: antialiased;
+
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 @theme {
