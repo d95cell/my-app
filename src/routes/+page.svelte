@@ -25,8 +25,6 @@
 		{ id: 2, label: 'DONE' }
 	];
 
-	let addButtonRef: HTMLButtonElement | null = null;
-
 	function handleClick(result: boolean) {
 		if (result) {
 			isOpen = !isOpen;
@@ -76,12 +74,6 @@
 		isOpen = false;
 		saveTasksToStorage();
 	}
-
-	function handleBlur() {
-		// ボタンのクラスなどから取得してフォーカス
-		const buttonEl = document.querySelector('[data-button="add"]') as HTMLButtonElement;
-		buttonEl?.focus();
-	}
 </script>
 
 <main class="mx-auto flex h-screen max-w-120 flex-col px-2 py-4">
@@ -95,9 +87,8 @@
 				placeholder="筋トレ"
 				bind:value={task}
 				onkeydown={(e) => (e.key === 'Enter' && !e.isComposing ? addTask() : null)}
-				onblur={handleBlur}
 			/>
-			<Button class="shrink-0" type="button" onclick={addTask} data-button="add">ADD</Button>
+			<Button class="shrink-0" type="button" onclick={addTask}>ADD</Button>
 		</div>
 	</Label>
 
